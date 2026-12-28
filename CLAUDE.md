@@ -178,7 +178,7 @@ npx ts-node src/map-parser.ts /path/to/zone.map
 ```env
 # LLM (OpenRouter)
 OPENROUTER_API_KEY=sk-or-...
-OPENROUTER_MODEL=anthropic/claude-sonnet-4
+OPENROUTER_MODEL=anthropic/claude-sonnet-5.6
 
 # EQEmu Database
 DB_HOST=127.0.0.1

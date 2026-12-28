@@ -437,6 +437,9 @@
       renderer.setSize(container.clientWidth, container.clientHeight);
     });
 
+    // This script is a module, so the page's buttons only see what's on window
+    Object.assign(window, { setView, toggleSolid, toggleWireframe, toggleFloors, toggleWalls, updateZCutoff, updateOpacity });
+
     // Initialize
     init();
   </script>

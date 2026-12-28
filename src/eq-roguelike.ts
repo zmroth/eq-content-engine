@@ -4,6 +4,7 @@ import * as blessed from 'blessed';
 import * as fs from 'fs';
 import * as zlib from 'zlib';
 import { EQClient, Entity } from './client/eq-client';
+import { MAPS_PATH } from './paths';
 
 // ═══════════════════════════════════════════════════════════════════════════
 // CONFIGURATION
@@ -15,9 +16,6 @@ const config = {
   username: 'admin',
   password: 'admin',
 };
-
-// Path to EQ maps (adjust for your setup)
-const MAPS_PATH = '/home/zachroth/akk-stack/server/maps/legacy/base';
 
 // ═══════════════════════════════════════════════════════════════════════════
 // GLYPH SYSTEM - The soul of a roguelike

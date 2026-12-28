@@ -1,6 +1,8 @@
 // EQEmu .map file parser - Zone geometry for visualization
 import * as fs from 'fs';
+import * as path from 'path';
 import * as zlib from 'zlib';
+import { MAPS_PATH, OUTPUT_PATH } from './paths';
 
 interface Vertex {
   x: number;
@@ -381,8 +383,8 @@ export function generateMapVisualization(mapData: MapData, outputPath: string): 
 
 // CLI
 if (require.main === module) {
-  const mapPath = process.argv[2] || '/home/zachroth/akk-stack/server/maps/legacy/base/arena.map';
-  const outputPath = process.argv[3] || '/home/zachroth/eq-content-engine/zone-geometry.html';
+  const mapPath = process.argv[2] || path.join(MAPS_PATH, 'arena.map');
+  const outputPath = process.argv[3] || path.join(OUTPUT_PATH, 'zone-geometry.html');
 
   console.log('\n=== EQ Map File Parser ===\n');
   console.log(`Input: ${mapPath}`);

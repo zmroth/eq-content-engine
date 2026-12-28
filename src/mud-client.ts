@@ -2,8 +2,10 @@
 // The dopest headless EQ client - play the whole game without a GUI!
 import * as readline from 'readline';
 import * as fs from 'fs';
+import * as path from 'path';
 import { WebSocketServer, WebSocket } from 'ws';
 import { EQClient } from './client/eq-client';
+import { OUTPUT_PATH } from './paths';
 
 const config = {
   loginHost: '127.0.0.1',
@@ -682,7 +684,7 @@ c.onmouseup=()=>dr=false;
 onresize=rs;rs();
 </script></body></html>`;
 
-    const outputPath = '/home/zachroth/eq-content-engine/live-map.html';
+    const outputPath = path.join(OUTPUT_PATH, 'live-map.html');
     fs.writeFileSync(outputPath, html);
     this.print(`${C.green}HTML map saved to: ${outputPath}${C.reset}`);
     this.print(`${C.dim}Open in browser to view interactive map!${C.reset}`);

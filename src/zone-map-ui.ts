@@ -1,8 +1,10 @@
 // EQ Zone Map UI - Clean 2D minimap with live player/NPC tracking
 import * as fs from 'fs';
 import * as http from 'http';
+import * as path from 'path';
 import * as zlib from 'zlib';
 import { WebSocketServer, WebSocket } from 'ws';
+import { MAPS_PATH } from './paths';
 
 interface Vertex { x: number; y: number; z: number; }
 interface Face { v1: Vertex; v2: Vertex; v3: Vertex; }
@@ -609,7 +611,7 @@ function startServer(zoneName: string, mapPath?: string, port: number = 8080) {
 // CLI
 if (require.main === module) {
   const zoneName = process.argv[2] || 'bazaar';
-  const mapPath = process.argv[3] || `/home/zachroth/akk-stack/server/maps/legacy/base/${zoneName}.map`;
+  const mapPath = process.argv[3] || path.join(MAPS_PATH, `${zoneName}.map`);
 
   console.log('\n🗺️  EQ Zone Map UI\n');
   startServer(zoneName, mapPath, 8080);

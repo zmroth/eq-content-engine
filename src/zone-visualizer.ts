@@ -1,6 +1,8 @@
 // Zone Visualizer - Creates an interactive HTML map of the zone
 import * as fs from 'fs';
+import * as path from 'path';
 import { EQClient } from './client/eq-client';
+import { OUTPUT_PATH } from './paths';
 
 const client = new EQClient({
   loginHost: '127.0.0.1',
@@ -51,7 +53,7 @@ async function main() {
     const html = generateVisualization(entities, pos);
 
     // Save to file
-    const outputPath = '/home/zachroth/eq-content-engine/zone-map.html';
+    const outputPath = path.join(OUTPUT_PATH, 'zone-map.html');
     fs.writeFileSync(outputPath, html);
     console.log(`\n[SUCCESS] Zone map saved to: ${outputPath}`);
     console.log('[INFO] Open this file in a browser to view the interactive map!');

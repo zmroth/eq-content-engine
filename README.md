@@ -46,7 +46,7 @@ Some settings are still in the code, so change these to match your setup:
 | Setting | Where | Default |
 |---|---|---|
 | Login server, username and password | `config`, at the top of `src/eq-roguelike.ts` and `src/mud-client.ts` | `127.0.0.1:5998`, `admin` / `admin` |
-| Folder with your `.map` files | `MAPS_PATH` in `src/eq-roguelike.ts` | A path on my machine. Without it you get no walls. |
+| Folder with your `.map` files | `MAPS_PATH` in `src/paths.ts` | `~/akk-stack/server/maps/legacy/base`. Without the files you get no walls. |
 
 ## Play
 
@@ -77,7 +77,7 @@ Type `play 1` to enter the world with your first character, then `help` for the 
 
 ## Generate NPCs
 
-The generator needs an [OpenRouter](https://openrouter.ai/) key and access to your server's database. Create a `.env` file in the repo root:
+The generator needs an [OpenRouter](https://openrouter.ai/) key and access to your server's database. Copy `.env.example` to `.env` and fill in these settings:
 
 ```env
 OPENROUTER_API_KEY=your-key
@@ -113,7 +113,13 @@ eq> spawn A gnoll scout who patrols the hills qeynos 100 200 10
 
 ## View zones
 
-Turn a `.map` file into a web page you can open in a browser:
+See a zone in 3D at http://localhost:3333. This also saves the page as `bazaar-3d.html`:
+
+```bash
+npm run viewer -- path/to/bazaar.map
+```
+
+Make a flat 2D page instead:
 
 ```bash
 npm run viewer:2d -- path/to/bazaar.map bazaar.html
@@ -160,6 +166,6 @@ The code is in [`src/client/protocol/`](src/client/protocol), and [`docs/`](docs
 
 ## License
 
-MIT for the code in this repo. The reference files in `docs/` come from the EQEmu project.
+[MIT](LICENSE) for the code in this repo. The reference files in `docs/` come from the EQEmu project.
 
 An unofficial fan project, not affiliated with or endorsed by the owners of EverQuest.

@@ -3,6 +3,8 @@
 import { EQClient } from './client/eq-client';
 import { parseMapFile, generateMapVisualization } from './map-parser';
 import * as fs from 'fs';
+import * as path from 'path';
+import { MAPS_PATH } from './paths';
 
 const config = {
   loginHost: '127.0.0.1',
@@ -13,7 +15,7 @@ const config = {
 
 async function testMapParser(): Promise<boolean> {
   console.log('\n━━━ TEST 1: Map Parser ━━━');
-  const mapPath = '/home/zachroth/akk-stack/server/maps/legacy/base/arena.map';
+  const mapPath = path.join(MAPS_PATH, 'arena.map');
 
   if (!fs.existsSync(mapPath)) {
     console.log('⚠️  Map file not found - skipping');

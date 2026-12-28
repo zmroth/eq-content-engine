@@ -3,6 +3,7 @@ import * as fs from 'fs';
 import * as http from 'http';
 import * as path from 'path';
 import * as zlib from 'zlib';
+import { MAPS_PATH, OUTPUT_PATH } from './paths';
 
 interface Vertex { x: number; y: number; z: number; }
 interface Face { v1: Vertex; v2: Vertex; v3: Vertex; }
@@ -611,6 +612,9 @@ function generateHTML(mapData: MapData, zoneName: string): string {
       renderer.setSize(container.clientWidth, container.clientHeight);
     });
 
+    // This script is a module, so the page's buttons only see what's on window
+    Object.assign(window, { setView, toggleSolid, toggleEdges, toggleFloors, toggleWalls, updateZCutoff, updateOpacity });
+
     // Initialize
     init();
   </script>
@@ -657,7 +661,7 @@ function saveStaticHTML(mapData: MapData, zoneName: string, outputPath: string) 
 // CLI
 if (require.main === module) {
   const args = process.argv.slice(2);
-  const mapPath = args[0] || '/home/zachroth/akk-stack/server/maps/legacy/base/bazaar.map';
+  const mapPath = args[0] || path.join(MAPS_PATH, 'bazaar.map');
   const zoneName = path.basename(mapPath, '.map');
 
   console.log('\n🏔️  EQ Zone 3D Viewer\n');
@@ -673,7 +677,7 @@ if (require.main === module) {
   startServer(mapData, zoneName, 3333);
 
   // Also save static file
-  const outputPath = `/home/zachroth/eq-content-engine/${zoneName}-3d.html`;
+  const outputPath = path.join(OUTPUT_PATH, `${zoneName}-3d.html`);
   saveStaticHTML(mapData, zoneName, outputPath);
 }
 
