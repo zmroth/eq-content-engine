@@ -1,228 +1,165 @@
-# EQ Content Engine
+# eq-content-engine
 
-The dopest headless EverQuest client - **play the whole game without a GUI!**
+A headless EverQuest client in TypeScript, plus tools for adding LLM-written NPCs to your own server.
 
-## Quick Start
+It speaks the Titanium-era network protocol to an [EQEmu](https://github.com/EQEmu/EQEmu) server, with no game client installed. You log in, pick a character, enter a zone, and see everything in it from a terminal.
 
-```bash
-cd /home/zachroth/eq-content-engine
+![The Bazaar zone drawn as a 3D wireframe from its map file](docs/bazaar-3d.png)
 
-# Launch the MUD client
-npx ts-node src/mud-client.ts
+*The Bazaar, drawn from its EQEmu map file. To look around yourself, open `bazaar-3d.html` in a browser.*
 
-# Then type: play 1 (or play <charactername>)
-```
+## What's in it
 
-## What This Does
+- **Roguelike client:** a full-screen ASCII view of the zone. You're the `@`, and NPCs get letters by type.
+- **Text client:** the same connection as a line-by-line MUD, with `look`, `consider`, `nearby` and an ASCII `map`.
+- **NPC generator:** describe an NPC in plain English and an LLM writes its stats, dialogue and Lua script. It can also spawn the NPC in your server's database.
+- **Zone viewers:** 2D and 3D views built from EQEmu `.map` files.
 
-A complete text-based interface for EverQuest using real server data:
+## What works
 
-- **Full Zone Entry** - Connect to Login → World → Zone servers
-- **Real Spawn Data** - See every NPC with actual coordinates
-- **Interactive Maps** - ASCII maps in terminal + HTML maps in browser
-- **Zone Geometry** - Parse .map files for walls/floors
-- **EQ-Style Commands** - /con, /target, /loc, /who, /say, etc.
+This is a work in progress, so here's where it stands:
 
-## Architecture
+| | Status |
+|---|---|
+| Login, character list and entering a zone | Works |
+| Live NPCs and players, with positions | Works |
+| Moving around | Works in the roguelike client. The text client doesn't send movement yet. |
+| Hailing NPCs | The roguelike client sends the hail, but the reply you see is simulated |
+| Combat, spells and inventory | Not connected to the server yet |
 
-```
-┌──────────────────────────────────────────────────────────────────┐
-│                       MUD Client                                 │
-│   src/mud-client.ts - Your game interface                        │
-│   Commands: look, con, target, map, say, stats, etc.             │
-└──────────────────────────┬───────────────────────────────────────┘
-                           │
-┌──────────────────────────▼───────────────────────────────────────┐
-│                       EQ Client                                  │
-│   src/client/eq-client.ts - Titanium protocol handler            │
-│   Handles: Login → World → Zone server connections               │
-│   Parses: Spawn data, coordinates, player profile                │
-└──────────────────────────┬───────────────────────────────────────┘
-                           │
-┌──────────────────────────▼───────────────────────────────────────┐
-│                      EQEmu Server                                │
-│   Running in Docker (akk-stack)                                  │
-│   Login: 127.0.0.1:5998 | World: 127.0.0.1:9000                  │
-└──────────────────────────────────────────────────────────────────┘
-```
+## Before you start
 
-## Installation
+You need:
+
+- Node.js 18 or later
+- An EQEmu server that accepts Titanium clients. I use [akk-stack](https://github.com/EQEmu/akk-stack) running locally in Docker.
+- An account on that server with at least one character
 
 ```bash
-# Clone the repository
 git clone https://github.com/zmroth/eq-content-engine.git
 cd eq-content-engine
-
-# Install dependencies
-npm install
-
-# Copy environment file and configure
-cp .env.example .env
-# Edit .env with your settings
-
-# Build
-npm run build
+npm ci
 ```
 
-## Configuration
+Some settings are still in the code, so change these to match your setup:
 
-Create a `.env` file:
+| Setting | Where | Default |
+|---|---|---|
+| Login server, username and password | `config`, at the top of `src/eq-roguelike.ts` and `src/mud-client.ts` | `127.0.0.1:5998`, `admin` / `admin` |
+| Folder with your `.map` files | `MAPS_PATH` in `src/eq-roguelike.ts` | A path on my machine. Without it you get no walls. |
+
+## Play
+
+### Roguelike client
+
+```bash
+npm run roguelike
+```
+
+| Key | Action |
+|---|---|
+| `W` `A` `S` `D`, arrows or `H` `J` `K` `L` | Move (`Y` `U` `B` `N` for diagonals) |
+| `Tab` | Next target |
+| `C` | Consider your target |
+| `Shift`+`H` | Hail |
+| `X` | Look |
+| `+` `-` | Zoom |
+| `?` | Help |
+| `Q` | Quit |
+
+### Text client
+
+```bash
+npm run dev:mud
+```
+
+Type `play 1` to enter the world with your first character, then `help` for the full list of commands.
+
+## Generate NPCs
+
+The generator needs an [OpenRouter](https://openrouter.ai/) key and access to your server's database. Create a `.env` file in the repo root:
 
 ```env
-# OpenRouter API (for LLM content generation)
-OPENROUTER_API_KEY=your_openrouter_api_key_here
-OPENROUTER_MODEL=anthropic/claude-sonnet-4
+OPENROUTER_API_KEY=your-key
+OPENROUTER_MODEL=anthropic/claude-sonnet-5.6
 
-# Spire API Configuration
-SPIRE_API_URL=http://127.0.0.1:3000/api/v1
-
-# Database Configuration (for content generation)
 DB_HOST=127.0.0.1
 DB_PORT=3306
 DB_USER=eqemu
-DB_PASSWORD=your_db_password_here
+DB_PASSWORD=your-password
 DB_NAME=peq
-
-# EQ Server (for MUD client)
-EQ_LOGIN_HOST=127.0.0.1
-EQ_LOGIN_PORT=5998
-EQ_USERNAME=testuser
-EQ_PASSWORD=testpass
-
-# WebSocket Server
-MUD_WS_PORT=8768
 ```
 
-## Usage
-
-### LLM Content Generator
+Then start it:
 
 ```bash
-# Start the content generator CLI
 npm run dev
-
-# Available commands:
-eq> generate <description>                    # Generate NPC from description
-eq> spawn <description> <zone> <x> <y> <z>   # Generate and spawn NPC
-eq> zones                                     # List available zones
-eq> npcs <zone>                              # List NPCs in a zone
-eq> test                                      # Run test generation
-eq> help                                      # Show help
 ```
 
-**Example: Generate an NPC**
-```bash
-eq> generate A grizzled dwarven blacksmith who sells weapons
+| Command | What it does |
+|---|---|
+| `generate <description>` | Write an NPC and print it. Nothing is saved. |
+| `spawn <description> <zone> <x> <y> <z>` | Write an NPC and add it to the database at that spot |
+| `zones` | List zones |
+| `npcs <zone>` | List the NPCs in a zone |
 
-Generated NPC:
-  Name: Thorin Ironforge
-  Level: 25
-  Race: Dwarf
-  Class: Warrior
-  HP: 2500
-  Is Merchant: true
-  Greeting: "Welcome to me forge! Looking for [weapons] or [armor]?"
+For example:
+
 ```
-
-**Example: Spawn an NPC**
-```bash
 eq> spawn A gnoll scout who patrols the hills qeynos 100 200 10
-
-=== NPC Created Successfully ===
-NPC ID: 150234
-Name: Gnoll_Scout
-Spawn Group ID: 45123
-Spawn2 ID: 89012
 ```
 
-### MUD Client
+`spawn` writes straight to the database, so back it up first. The Lua script is only printed: save it to the path it shows you to give the NPC its dialogue.
 
-**Terminal Mode:**
+## View zones
+
+Turn a `.map` file into a web page you can open in a browser:
+
 ```bash
-npm run mud:cli
-> connect username password
+npm run viewer:2d -- path/to/bazaar.map bazaar.html
 ```
 
-**Browser Mode:**
+Or run a live map at http://localhost:8080. Keep the text client open next to it to see your position and nearby NPCs:
+
 ```bash
-npm run mud
-# Open mud-client.html in your browser
-# Connect via WebSocket to ws://localhost:8768
+npm run map -- bazaar path/to/bazaar.map
 ```
 
-**MUD Commands (post-connection):**
-- `connect <user> <pass>` - Connect to EQ server
-- `server <host> <port>` - Set login server
-- `select <number>` - Select a server from list
-- `play <name>` - Enter world with character
-- `help` - Show available commands
+## Use the client in your own code
 
-## Scripts
+`EQClient` is an event emitter, so you can build a bot or another interface on top of it:
 
-| Command | Description |
-|---------|-------------|
-| `npm run build` | Compile TypeScript |
-| `npm run dev` | Run content generator (dev mode) |
-| `npm run mud` | Start MUD WebSocket server |
-| `npm run mud:cli` | Start MUD in terminal mode |
-| `npm run dev:mud` | MUD client (dev mode) |
-| `npm test` | Run tests |
+```ts
+import { EQClient } from './src/client/eq-client';
 
-## Technical Details
+const client = new EQClient({
+  loginHost: '127.0.0.1',
+  loginPort: 5998,
+  username: 'admin',
+  password: 'admin',
+});
 
-### Protocol Implementation
+client.on('serverList', () => client.selectServer(1));
+client.on('characterList', (characters) => client.enterWorld(characters[0].name));
+client.on('zoneEnter', (zone) => console.log('Entered', zone.longName));
+client.on('spawn', (spawn) => console.log(spawn.name, spawn.x, spawn.y, spawn.z));
 
-The headless client implements the Titanium-era EQ protocol:
-
-- **Login Server** - UDP port 5998, DES-CBC encrypted authentication
-- **World Server** - UDP port 9000, session negotiation and fragment reassembly
-- **464-byte LoginInfo_Struct** - Correct struct size for Titanium clients
-
-### Verified Opcodes (Titanium)
-
-```
-OP_SendLoginInfo: 0x4dd0
-OP_ApproveWorld:  0x3c25
-OP_SendCharInfo:  0x4513
-OP_GuildsList:    0x6957
-OP_EnterWorld:    0x7cba
+client.connect();
 ```
 
-### LLM Integration
+## Protocol notes
 
-The content generator uses OpenRouter to access various LLM models:
-- Extracts EQ-specific context (races, classes, zones) from the database
-- Generates lore-appropriate names, stats, and dialogue
-- Outputs database-ready NPC structures and Lua quest scripts
+These took the longest to work out, so they may save you some time:
 
-## Requirements
+- **`LoginInfo` is 464 bytes.** Comments in the EQEmu source suggest 488. Send the wrong size and the world server ignores you.
+- **ACKs and keepalives need a CRC too.** Without one, the zone server drops you after about 30 seconds.
+- **Large packets arrive in fragments.** Only the first fragment carries the total size, so its data starts at offset 8. In the rest it starts at offset 4. The guild list alone is about 96 KB.
+- **Reliable packets come in on four streams.** Handle `OP_Packet2` to `OP_Packet4` and their fragment versions as well as the first, or you'll miss data.
 
-- Node.js 18+
-- EQEmu server (for client features)
-- MySQL database (for content generation)
-- OpenRouter API key (for LLM features)
-
-## Status
-
-**Working:**
-- Login server authentication
-- World server connection
-- Character list retrieval
-- NPC generation from descriptions
-- Automatic database insertion
-- Lua script generation
-
-**In Progress:**
-- Zone server connection
-- Full MUD command interface
-- Item and quest generation
+The code is in [`src/client/protocol/`](src/client/protocol), and [`docs/`](docs) has the EQEmu reference material I worked from.
 
 ## License
 
-MIT
+MIT for the code in this repo. The reference files in `docs/` come from the EQEmu project.
 
-## Acknowledgments
-
-- [EQEmu](https://www.eqemulator.org/) - EverQuest Emulator project
-- [Project EQ](https://projecteq.net/) - Database and tools
-- [OpenRouter](https://openrouter.ai/) - LLM API access
+An unofficial fan project, not affiliated with or endorsed by the owners of EverQuest.
